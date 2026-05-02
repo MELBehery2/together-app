@@ -1,0 +1,1267 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Together App</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --forest: #2D5A27;
+    --forest-light: #3d7a35;
+    --forest-dark: #1a3517;
+    --sage: #7BAF73;
+    --sage-light: #a8c9a1;
+    --sage-pale: #e8f2e6;
+    --earth: #8B6F47;
+    --earth-light: #c4a882;
+    --earth-pale: #f5ede2;
+    --cream: #F9F6F0;
+    --white: #ffffff;
+    --text-dark: #1a2e18;
+    --text-mid: #3d5c39;
+    --text-muted: #7a9c75;
+    --border: #d4e8d0;
+    --shadow: rgba(45,90,39,0.12);
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: #1a2e18;
+    min-height: 600px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 24px 16px;
+    background-image: radial-gradient(ellipse at 20% 50%, rgba(45,90,39,0.4) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 20%, rgba(139,111,71,0.2) 0%, transparent 50%);
+  }
+
+  .phone-frame {
+    width: 375px;
+    min-height: 812px;
+    background: var(--cream);
+    border-radius: 50px;
+    overflow: hidden;
+    position: relative;
+    border: 8px solid #0d1a0c;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.08),
+      0 40px 80px rgba(0,0,0,0.6),
+      inset 0 0 0 1px rgba(255,255,255,0.05);
+  }
+
+  .status-bar {
+    background: var(--forest-dark);
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    color: rgba(255,255,255,0.9);
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .notch {
+    width: 120px;
+    height: 30px;
+    background: #0d1a0c;
+    border-radius: 0 0 20px 20px;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .app-body {
+    height: 768px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    padding-bottom: 80px;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+  .screen.active { display: flex; }
+
+  .bottom-nav {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding-bottom: 16px;
+    z-index: 100;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 16px;
+    transition: background 0.2s;
+    border: none;
+    background: none;
+    color: var(--text-muted);
+  }
+  .nav-item.active { color: var(--forest); }
+  .nav-item svg { width: 22px; height: 22px; }
+  .nav-item span { font-size: 11px; font-weight: 500; }
+
+  .hero {
+    background: var(--forest-dark);
+    padding: 20px 20px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='25' fill='none' stroke='rgba(255,255,255,0.04)' stroke-width='1'/%3E%3C/svg%3E") repeat;
+  }
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .app-logo {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    color: var(--white);
+    font-weight: 600;
+    letter-spacing: -0.5px;
+  }
+  .app-logo span { color: var(--sage-light); }
+  .hero-greeting {
+    font-family: 'Fraunces', serif;
+    color: var(--white);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 6px;
+    position: relative;
+  }
+  .hero-sub {
+    color: var(--sage-light);
+    font-size: 13px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    position: relative;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-pill-val {
+    color: var(--white);
+    font-size: 18px;
+    font-weight: 700;
+    display: block;
+    font-family: 'Fraunces', serif;
+  }
+  .stat-pill-label {
+    color: var(--sage-light);
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    padding: 20px 20px 10px;
+  }
+
+  .quick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 20px;
+  }
+  .quick-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    text-align: left;
+  }
+  .quick-card:active { transform: scale(0.97); }
+  .quick-card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    font-size: 22px;
+  }
+  .quick-card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-dark);
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .quick-card-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .weather-strip {
+    margin: 0 20px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+  }
+  .weather-left { display: flex; align-items: center; gap: 12px; }
+  .weather-icon { font-size: 32px; }
+  .weather-info { }
+  .weather-temp { font-family: 'Fraunces', serif; font-size: 22px; color: var(--text-dark); font-weight: 600; }
+  .weather-loc { font-size: 12px; color: var(--text-muted); }
+  .weather-advice {
+    background: var(--sage-pale);
+    border-radius: 10px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--forest);
+    font-weight: 600;
+    text-align: right;
+    max-width: 100px;
+    line-height: 1.3;
+  }
+
+  .screen-header {
+    background: var(--forest-dark);
+    padding: 16px 20px 20px;
+  }
+  .screen-title {
+    font-family: 'Fraunces', serif;
+    color: var(--white);
+    font-size: 22px;
+    font-weight: 600;
+    margin-top: 4px;
+  }
+  .screen-sub { color: var(--sage-light); font-size: 13px; margin-top: 4px; }
+
+  .ai-tool-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+  }
+  .ai-tool-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .ai-tool-card:active { transform: scale(0.98); }
+  .ai-tool-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .ai-tool-icon { width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .ai-tool-title { font-size: 15px; font-weight: 700; color: var(--text-dark); }
+  .ai-tool-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .ai-tool-badge { background: var(--sage-pale); color: var(--forest); font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; margin-left: auto; white-space: nowrap; }
+
+  .upload-zone {
+    border: 2px dashed var(--sage);
+    border-radius: 20px;
+    padding: 28px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--sage-pale);
+    margin: 0 20px;
+    transition: background 0.2s;
+  }
+  .upload-zone:active { background: var(--border); }
+  .upload-icon { font-size: 40px; margin-bottom: 8px; }
+  .upload-title { font-size: 15px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+  .upload-sub { font-size: 12px; color: var(--text-muted); }
+
+  .result-card {
+    margin: 16px 20px 0;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    display: none;
+  }
+  .result-card.visible { display: block; }
+  .result-header {
+    background: var(--forest);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .result-header-text { color: var(--white); font-size: 14px; font-weight: 700; }
+  .result-header-sub { color: var(--sage-light); font-size: 11px; }
+  .result-body { padding: 16px 18px; }
+  .result-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .result-row:last-child { border-bottom: none; }
+  .result-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .result-value { font-size: 13px; color: var(--text-dark); font-weight: 700; }
+  .confidence-bar { width: 80px; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .confidence-fill { height: 100%; background: var(--forest); border-radius: 3px; }
+  .severity-tag { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .sev-low { background: #dcf5e4; color: #1a7a3a; }
+  .sev-med { background: #fdf2d0; color: #8a6000; }
+  .sev-high { background: #fce8e8; color: #a33; }
+
+  .btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: var(--forest);
+    color: var(--white);
+    border: none;
+    border-radius: 16px;
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    margin: 16px 0 0;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-primary:active { background: var(--forest-dark); transform: scale(0.98); }
+
+  .feed-list { padding: 12px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .feed-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .feed-img-placeholder {
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+  }
+  .feed-body { padding: 14px; }
+  .feed-author { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .feed-avatar { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: white; }
+  .feed-name { font-size: 12px; font-weight: 700; color: var(--text-dark); }
+  .feed-time { font-size: 11px; color: var(--text-muted); }
+  .feed-content { font-size: 13px; color: var(--text-mid); line-height: 1.5; margin-bottom: 12px; }
+  .feed-actions { display: flex; gap: 16px; }
+  .feed-action { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-muted); cursor: pointer; border: none; background: none; font-family: 'Plus Jakarta Sans', sans-serif; }
+  .feed-action.liked { color: var(--forest); }
+  .co2-badge { display: inline-flex; align-items: center; gap: 4px; background: var(--sage-pale); color: var(--forest); font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; margin-bottom: 8px; }
+
+  .dashboard-section { padding: 0 20px 16px; }
+  .sensor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sensor-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .sensor-label { font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .sensor-value { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 600; color: var(--text-dark); }
+  .sensor-unit { font-size: 13px; color: var(--text-muted); }
+  .sensor-status { font-size: 11px; font-weight: 700; margin-top: 4px; }
+  .status-good { color: #1a7a3a; }
+  .status-warn { color: #8a6000; }
+  .sensor-bar { width: 100%; height: 4px; background: var(--border); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  .sensor-bar-fill { height: 100%; border-radius: 2px; }
+
+  .drone-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 0 20px 16px;
+  }
+  .drone-map {
+    height: 160px;
+    background: var(--forest-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .field-svg { width: 100%; height: 100%; }
+  .drone-overlay {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: rgba(0,0,0,0.5);
+    border-radius: 10px;
+    padding: 6px 10px;
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .drone-body { padding: 14px 16px; }
+  .drone-stats { display: flex; gap: 16px; }
+  .drone-stat { }
+  .drone-stat-val { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 600; color: var(--text-dark); }
+  .drone-stat-label { font-size: 11px; color: var(--text-muted); }
+
+  .profile-hero {
+    background: var(--forest-dark);
+    padding: 30px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .profile-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--sage);
+    border: 3px solid rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin-bottom: 12px;
+  }
+  .profile-name { font-family: 'Fraunces', serif; color: var(--white); font-size: 22px; font-weight: 600; }
+  .profile-handle { color: var(--sage-light); font-size: 13px; margin-top: 2px; }
+  .profile-badges { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: center; }
+  .profile-badge { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; padding: 5px 12px; color: white; font-size: 11px; font-weight: 600; }
+
+  .profile-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    margin: -24px 20px 0;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px var(--shadow);
+  }
+  .profile-stat { padding: 16px; text-align: center; border-right: 1px solid var(--border); }
+  .profile-stat:last-child { border-right: none; }
+  .profile-stat-val { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: var(--text-dark); }
+  .profile-stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .menu-section { padding: 16px 20px 0; }
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .menu-icon { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .menu-label { font-size: 14px; font-weight: 600; color: var(--text-dark); flex: 1; }
+  .menu-arrow { color: var(--text-muted); font-size: 16px; }
+
+  .ai-sub-screen {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-bottom: 80px;
+  }
+  .ai-sub-screen::-webkit-scrollbar { display: none; }
+  .ai-sub-screen.active { display: flex; }
+
+  .back-btn {
+    background: none;
+    border: none;
+    color: var(--sage-light);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+
+  .loading-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.9);
+    z-index: 200;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .loading-overlay.show { display: flex; }
+  .spinner {
+    width: 44px; height: 44px;
+    border: 3px solid var(--border);
+    border-top-color: var(--forest);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { font-size: 14px; font-weight: 600; color: var(--text-mid); }
+
+  .guide-step {
+    display: flex;
+    gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .guide-step:active { background: var(--sage-pale); }
+  .step-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--forest);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-completed { background: var(--sage); }
+  .step-title { font-size: 14px; font-weight: 700; color: var(--text-dark); margin-bottom: 4px; }
+  .step-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .step-tag { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; margin-top: 6px; }
+
+  .report-form { padding: 16px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .form-group { }
+  .form-label { font-size: 12px; font-weight: 700; color: var(--text-mid); margin-bottom: 6px; display: block; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-select, .form-textarea {
+    width: 100%;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 14px;
+    color: var(--text-dark);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-select:focus, .form-textarea:focus { border-color: var(--forest); }
+  .form-textarea { min-height: 80px; resize: none; line-height: 1.5; }
+  .location-tag { display: flex; align-items: center; gap: 8px; background: var(--sage-pale); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 13px; color: var(--forest); font-weight: 600; }
+  .photo-add { display: flex; align-items: center; gap: 10px; background: var(--white); border: 1.5px dashed var(--sage); border-radius: 14px; padding: 14px; font-size: 13px; color: var(--text-muted); font-weight: 600; cursor: pointer; }
+
+  .success-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    text-align: center;
+    gap: 12px;
+  }
+  .success-screen.show { display: flex; }
+  .success-icon { font-size: 64px; margin-bottom: 8px; }
+  .success-title { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 600; color: var(--text-dark); }
+  .success-sub { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="notch"></div>
+    <span>▲▲▲ 100%</span>
+  </div>
+
+  <div class="app-body">
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText">Analyzing with AI...</div>
+    </div>
+
+    <!-- HOME SCREEN -->
+    <div class="screen active" id="screen-home">
+      <div class="hero">
+        <div class="hero-top">
+          <div class="app-logo">To<span>gether</span></div>
+          <div style="width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;">🔔</div>
+        </div>
+        <div class="hero-greeting">Good morning,<br/>Ahmed 🌱</div>
+        <div class="hero-sub">Your farm is looking healthy today</div>
+        <div class="hero-stats">
+          <div class="stat-pill"><span class="stat-pill-val">3.2ha</span><span class="stat-pill-label">Area</span></div>
+          <div class="stat-pill"><span class="stat-pill-val">87%</span><span class="stat-pill-label">Soil</span></div>
+          <div class="stat-pill"><span class="stat-pill-val">24°C</span><span class="stat-pill-label">Temp</span></div>
+        </div>
+      </div>
+
+      <div style="padding: 16px 20px 0;">
+        <div class="weather-strip" onclick="showScreen('home')">
+          <div class="weather-left">
+            <div class="weather-icon">⛅</div>
+            <div class="weather-info">
+              <div class="weather-temp">Cairo, 24°C</div>
+              <div class="weather-loc">Humidity 62% · Wind 14 km/h</div>
+            </div>
+          </div>
+          <div class="weather-advice">Good for irrigation today</div>
+        </div>
+      </div>
+
+      <div class="section-label">AI Tools</div>
+      <div class="quick-grid">
+        <div class="quick-card" onclick="openAITool('plant')">
+          <div class="quick-card-icon" style="background:#dcf5e4;">🌿</div>
+          <div class="quick-card-title">Plant & Disease</div>
+          <div class="quick-card-sub">Scan & diagnose your crops</div>
+        </div>
+        <div class="quick-card" onclick="openAITool('weed')">
+          <div class="quick-card-icon" style="background:#fdf2d0;">🌾</div>
+          <div class="quick-card-title">Weed Detection</div>
+          <div class="quick-card-sub">Identify weed species</div>
+        </div>
+        <div class="quick-card" onclick="openAITool('crop')">
+          <div class="quick-card-icon" style="background:#e8f0fe;">🌽</div>
+          <div class="quick-card-title">Crop Advisor</div>
+          <div class="quick-card-sub">Get personalized tips</div>
+        </div>
+        <div class="quick-card" onclick="showScreen('community')">
+          <div class="quick-card-icon" style="background:#fce8f3;">🌍</div>
+          <div class="quick-card-title">Community</div>
+          <div class="quick-card-sub">Join eco actions</div>
+        </div>
+      </div>
+
+      <div class="section-label">Planting Guide</div>
+      <div style="padding: 0 20px;">
+        <div style="background:var(--forest);border-radius:20px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;" onclick="showScreen('guide')">
+          <div style="font-size:32px;">📋</div>
+          <div>
+            <div style="color:white;font-size:14px;font-weight:700;margin-bottom:4px;">Smart Planting Guide</div>
+            <div style="color:var(--sage-light);font-size:12px;">Step-by-step for wheat season · 5 steps left</div>
+          </div>
+          <div style="margin-left:auto;color:var(--sage-light);font-size:20px;">›</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI TOOLS SCREEN -->
+    <div class="screen" id="screen-ai">
+      <div class="screen-header">
+        <div style="font-size:12px;color:var(--sage-light);font-weight:600;text-transform:uppercase;letter-spacing:1px;">AI Recognition</div>
+        <div class="screen-title">AI Suite</div>
+        <div class="screen-sub">Powered by Flask + TensorFlow</div>
+      </div>
+      <div class="ai-tool-list">
+        <div class="ai-tool-card" onclick="openAITool('plant')">
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="background:#dcf5e4;">🌿</div>
+            <div><div class="ai-tool-title">Plant & Disease Detection</div><div style="font-size:11px;color:var(--text-muted);">ResNet50 · 98.2% accuracy</div></div>
+            <div class="ai-tool-badge">Popular</div>
+          </div>
+          <div class="ai-tool-desc">Upload a photo of your plant to identify the species and detect diseases, nutrient deficiencies, or pest damage.</div>
+        </div>
+        <div class="ai-tool-card" onclick="openAITool('weed')">
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="background:#fdf2d0;">🌾</div>
+            <div><div class="ai-tool-title">Weed Detection</div><div style="font-size:11px;color:var(--text-muted);">CottonWeedID15 · YOLOv8</div></div>
+            <div class="ai-tool-badge">New</div>
+          </div>
+          <div class="ai-tool-desc">Identify 15+ common weed species in cotton and grain fields with bounding-box precision.</div>
+        </div>
+        <div class="ai-tool-card" onclick="openAITool('crop')">
+          <div class="ai-tool-header">
+            <div class="ai-tool-icon" style="background:#e8f0fe;">🌽</div>
+            <div><div class="ai-tool-title">Crop Recommendation</div><div style="font-size:11px;color:var(--text-muted);">Random Forest · IoT Data</div></div>
+          </div>
+          <div class="ai-tool-desc">Get data-driven crop suggestions based on your soil pH, nutrients, climate, and market demand.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI SUB-SCREENS (Plant, Weed, Crop) -->
+    <div class="ai-sub-screen" id="ai-plant">
+      <div class="screen-header">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="back-btn" onclick="closeAITool()">‹</button>
+          <div>
+            <div class="screen-title" style="font-size:18px;">Plant & Disease</div>
+            <div class="screen-sub">Upload a photo to diagnose</div>
+          </div>
+        </div>
+      </div>
+      <div style="height:16px;"></div>
+      <div class="upload-zone" onclick="simulateAnalysis('plant')">
+        <div class="upload-icon">📸</div>
+        <div class="upload-title">Tap to upload plant photo</div>
+        <div class="upload-sub">JPG, PNG supported · Max 10MB</div>
+        <button class="btn-primary" style="margin-top:12px;padding:10px 20px;width:auto;display:inline-flex;">📷 Open Camera</button>
+      </div>
+      <div class="result-card" id="plant-result">
+        <div class="result-header">
+          <div style="font-size:28px;">🌿</div>
+          <div>
+            <div class="result-header-text">Wheat (Triticum aestivum)</div>
+            <div class="result-header-sub">Disease: Leaf Rust detected</div>
+          </div>
+        </div>
+        <div class="result-body">
+          <div class="result-row">
+            <span class="result-label">Species Match</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="confidence-bar"><div class="confidence-fill" style="width:94%;"></div></div>
+              <span class="result-value">94%</span>
+            </div>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Disease</span>
+            <span class="result-value">Puccinia triticina</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Severity</span>
+            <span class="severity-tag sev-med">Moderate</span>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Confidence</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="confidence-bar"><div class="confidence-fill" style="width:87%;"></div></div>
+              <span class="result-value">87%</span>
+            </div>
+          </div>
+          <div style="margin-top:14px;background:var(--sage-pale);border-radius:12px;padding:12px;">
+            <div style="font-size:12px;font-weight:700;color:var(--forest);margin-bottom:6px;">💊 Recommended Treatment</div>
+            <div style="font-size:12px;color:var(--text-mid);line-height:1.6;">Apply fungicide (Propiconazole 25% EC) at 0.1% concentration. Spray every 10 days. Improve air circulation between rows.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-sub-screen" id="ai-weed">
+      <div class="screen-header">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="back-btn" onclick="closeAITool()">‹</button>
+          <div>
+            <div class="screen-title" style="font-size:18px;">Weed Detection</div>
+            <div class="screen-sub">CottonWeedID15 dataset</div>
+          </div>
+        </div>
+      </div>
+      <div style="height:16px;"></div>
+      <div class="upload-zone" onclick="simulateAnalysis('weed')">
+        <div class="upload-icon">🌾</div>
+        <div class="upload-title">Upload field or weed photo</div>
+        <div class="upload-sub">Detect 15+ weed species</div>
+        <button class="btn-primary" style="margin-top:12px;padding:10px 20px;width:auto;display:inline-flex;">📷 Scan Field</button>
+      </div>
+      <div class="result-card" id="weed-result">
+        <div class="result-header">
+          <div style="font-size:28px;">🌾</div>
+          <div>
+            <div class="result-header-text">3 Weeds Detected</div>
+            <div class="result-header-sub">YOLOv8 · 0.23s inference</div>
+          </div>
+        </div>
+        <div class="result-body">
+          <div class="result-row">
+            <span class="result-label">Morningglory</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="confidence-bar"><div class="confidence-fill" style="width:91%;"></div></div>
+              <span class="result-value">91%</span>
+            </div>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Nutsedge</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="confidence-bar"><div class="confidence-fill" style="width:84%;"></div></div>
+              <span class="result-value">84%</span>
+            </div>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Carpetweed</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="confidence-bar"><div class="confidence-fill" style="width:76%;"></div></div>
+              <span class="result-value">76%</span>
+            </div>
+          </div>
+          <div class="result-row">
+            <span class="result-label">Threat Level</span>
+            <span class="severity-tag sev-high">High</span>
+          </div>
+          <div style="margin-top:14px;background:#fdf2d0;border-radius:12px;padding:12px;">
+            <div style="font-size:12px;font-weight:700;color:#8a6000;margin-bottom:6px;">⚠️ Action Required</div>
+            <div style="font-size:12px;color:var(--text-mid);line-height:1.6;">Manual removal + pre-emergent herbicide recommended within 48 hours. Morningglory can reduce yield by up to 35%.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ai-sub-screen" id="ai-crop">
+      <div class="screen-header">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="back-btn" onclick="closeAITool()">‹</button>
+          <div>
+            <div class="screen-title" style="font-size:18px;">Crop Advisor</div>
+            <div class="screen-sub">Based on your sensor data</div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:16px 20px;">
+        <div style="background:var(--white);border:1px solid var(--border);border-radius:20px;padding:16px;">
+          <div style="font-size:13px;font-weight:700;color:var(--text-dark);margin-bottom:12px;">Current Soil Conditions</div>
+          <div class="result-row"><span class="result-label">Nitrogen (N)</span><span class="result-value">42 mg/kg</span></div>
+          <div class="result-row"><span class="result-label">Phosphorus (P)</span><span class="result-value">18 mg/kg</span></div>
+          <div class="result-row"><span class="result-label">Potassium (K)</span><span class="result-value">145 mg/kg</span></div>
+          <div class="result-row"><span class="result-label">Soil pH</span><span class="result-value">6.8 (Optimal)</span></div>
+          <div class="result-row" style="border:none;"><span class="result-label">Season</span><span class="result-value">Winter</span></div>
+        </div>
+        <button class="btn-primary" onclick="simulateAnalysis('crop')">🌽 Get AI Recommendations</button>
+        <div id="crop-result" style="display:none;margin-top:16px;">
+          <div style="font-size:13px;font-weight:700;color:var(--text-dark);margin-bottom:10px;">Top Recommendations</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="background:var(--white);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;">
+              <div style="font-size:28px;">🌾</div>
+              <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--text-dark);">Wheat</div><div style="font-size:11px;color:var(--text-muted);">Suitability score</div></div>
+              <div style="background:var(--forest);color:white;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;">96%</div>
+            </div>
+            <div style="background:var(--white);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;">
+              <div style="font-size:28px;">🥕</div>
+              <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--text-dark);">Carrots</div><div style="font-size:11px;color:var(--text-muted);">Suitability score</div></div>
+              <div style="background:var(--sage);color:white;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;">88%</div>
+            </div>
+            <div style="background:var(--white);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;">
+              <div style="font-size:28px;">🧅</div>
+              <div style="flex:1;"><div style="font-size:14px;font-weight:700;color:var(--text-dark);">Onions</div><div style="font-size:11px;color:var(--text-muted);">Suitability score</div></div>
+              <div style="background:var(--earth-light);color:white;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;">74%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMMUNITY SCREEN -->
+    <div class="screen" id="screen-community">
+      <div class="screen-header">
+        <div style="font-size:12px;color:var(--sage-light);font-weight:600;text-transform:uppercase;letter-spacing:1px;">Together Community</div>
+        <div class="screen-title">Eco Feed</div>
+        <div class="screen-sub">147 actions shared today</div>
+      </div>
+      <div style="padding:12px 20px 0;display:flex;gap:8px;">
+        <button onclick="showFeed('all')" id="tab-all" style="flex:1;padding:8px;border-radius:12px;font-size:12px;font-weight:700;border:1px solid var(--forest);background:var(--forest);color:white;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;">All</button>
+        <button onclick="showFeed('news')" id="tab-news" style="flex:1;padding:8px;border-radius:12px;font-size:12px;font-weight:700;border:1px solid var(--border);background:white;color:var(--text-muted);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;">News</button>
+        <button onclick="showFeed('actions')" id="tab-actions" style="flex:1;padding:8px;border-radius:12px;font-size:12px;font-weight:700;border:1px solid var(--border);background:white;color:var(--text-muted);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;">Actions</button>
+      </div>
+      <div class="feed-list">
+        <div class="feed-card">
+          <div class="feed-img-placeholder" style="background:linear-gradient(135deg,#2D5A27,#7BAF73);">🌍</div>
+          <div class="feed-body">
+            <div class="co2-badge">🌱 -12kg CO₂ saved</div>
+            <div class="feed-author">
+              <div class="feed-avatar" style="background:var(--forest);">SA</div>
+              <div><div class="feed-name">Sara Ahmed</div><div class="feed-time">2 hours ago</div></div>
+            </div>
+            <div class="feed-content">Just switched to drip irrigation on my 2ha wheat field. Estimated saving of 40% water and significantly less carbon from pumping! 🚜</div>
+            <div class="feed-actions">
+              <button class="feed-action" onclick="toggleLike(this)">♡ 48</button>
+              <button class="feed-action">💬 12</button>
+              <button class="feed-action">↗ Share</button>
+            </div>
+          </div>
+        </div>
+        <div class="feed-card">
+          <div class="feed-body">
+            <div class="co2-badge">📰 Climate News</div>
+            <div class="feed-author">
+              <div class="feed-avatar" style="background:var(--earth);">MK</div>
+              <div><div class="feed-name">Mohamed Khalil</div><div class="feed-time">5 hours ago</div></div>
+            </div>
+            <div class="feed-content">Egypt's new carbon farming initiative launches this month — farmers can earn credits for verified sequestration. Sign-up link in comments 👇</div>
+            <div class="feed-actions">
+              <button class="feed-action liked" onclick="toggleLike(this)">♥ 93</button>
+              <button class="feed-action">💬 31</button>
+              <button class="feed-action">↗ Share</button>
+            </div>
+          </div>
+        </div>
+        <div class="feed-card">
+          <div class="feed-img-placeholder" style="background:linear-gradient(135deg,#8B6F47,#c4a882);">🌾</div>
+          <div class="feed-body">
+            <div class="co2-badge">🌱 -7kg CO₂ saved</div>
+            <div class="feed-author">
+              <div class="feed-avatar" style="background:var(--sage);">LA</div>
+              <div><div class="feed-name">Layla Al-Hassan</div><div class="feed-time">Yesterday</div></div>
+            </div>
+            <div class="feed-content">Planted 50 native trees along the field border as windbreaks. Using the Together AI guide made it super easy to choose the right species! 🌳</div>
+            <div class="feed-actions">
+              <button class="feed-action" onclick="toggleLike(this)">♡ 212</button>
+              <button class="feed-action">💬 67</button>
+              <button class="feed-action">↗ Share</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD SCREEN (Profile slot) -->
+    <div class="screen" id="screen-profile">
+      <div class="profile-hero">
+        <div class="profile-avatar">👨‍🌾</div>
+        <div class="profile-name">Ahmed Hassan</div>
+        <div class="profile-handle">@ahmed_farms · Cairo, Egypt</div>
+        <div class="profile-badges">
+          <div class="profile-badge">🌱 Eco Farmer</div>
+          <div class="profile-badge">🏆 Top Contributor</div>
+          <div class="profile-badge">💧 Water Saver</div>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="profile-stat-val">142</div><div class="profile-stat-label">Actions</div></div>
+        <div class="profile-stat"><div class="profile-stat-val">8.3t</div><div class="profile-stat-label">CO₂ Saved</div></div>
+        <div class="profile-stat"><div class="profile-stat-val">3.2ha</div><div class="profile-stat-label">Farm Area</div></div>
+      </div>
+
+      <div class="section-label" style="margin-top:16px;">IoT Dashboard</div>
+      <div class="dashboard-section">
+        <div class="sensor-grid">
+          <div class="sensor-card">
+            <div class="sensor-label">Soil Moisture</div>
+            <div><span class="sensor-value">67</span><span class="sensor-unit">%</span></div>
+            <div class="sensor-status status-good">● Optimal</div>
+            <div class="sensor-bar"><div class="sensor-bar-fill" style="width:67%;background:var(--forest);"></div></div>
+          </div>
+          <div class="sensor-card">
+            <div class="sensor-label">Soil pH</div>
+            <div><span class="sensor-value">6.8</span></div>
+            <div class="sensor-status status-good">● Ideal Range</div>
+            <div class="sensor-bar"><div class="sensor-bar-fill" style="width:68%;background:var(--sage);"></div></div>
+          </div>
+          <div class="sensor-card">
+            <div class="sensor-label">Nitrogen (N)</div>
+            <div><span class="sensor-value">42</span><span class="sensor-unit"> mg/kg</span></div>
+            <div class="sensor-status status-warn">● Low — Needs Top-up</div>
+            <div class="sensor-bar"><div class="sensor-bar-fill" style="width:42%;background:#e9a820;"></div></div>
+          </div>
+          <div class="sensor-card">
+            <div class="sensor-label">Temperature</div>
+            <div><span class="sensor-value">24</span><span class="sensor-unit">°C</span></div>
+            <div class="sensor-status status-good">● Normal</div>
+            <div class="sensor-bar"><div class="sensor-bar-fill" style="width:55%;background:var(--earth);"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Drone Imagery</div>
+      <div class="drone-card">
+        <div class="drone-map">
+          <svg class="field-svg" viewBox="0 0 335 160" xmlns="http://www.w3.org/2000/svg">
+            <rect width="335" height="160" fill="#1a3517"/>
+            <rect x="20" y="20" width="295" height="120" rx="8" fill="#2D5A27" opacity="0.8"/>
+            <!-- crop rows -->
+            <line x1="40" y1="30" x2="40" y2="130" stroke="#3d7a35" stroke-width="8" opacity="0.6"/>
+            <line x1="70" y1="30" x2="70" y2="130" stroke="#3d7a35" stroke-width="8" opacity="0.6"/>
+            <line x1="100" y1="30" x2="100" y2="130" stroke="#7BAF73" stroke-width="8" opacity="0.7"/>
+            <line x1="130" y1="30" x2="130" y2="130" stroke="#7BAF73" stroke-width="8" opacity="0.7"/>
+            <line x1="160" y1="30" x2="160" y2="130" stroke="#3d7a35" stroke-width="8" opacity="0.6"/>
+            <line x1="190" y1="30" x2="190" y2="130" stroke="#7BAF73" stroke-width="8" opacity="0.8"/>
+            <line x1="220" y1="30" x2="220" y2="130" stroke="#e9a820" stroke-width="8" opacity="0.5"/>
+            <line x1="250" y1="30" x2="250" y2="130" stroke="#3d7a35" stroke-width="8" opacity="0.6"/>
+            <line x1="280" y1="30" x2="280" y2="130" stroke="#7BAF73" stroke-width="8" opacity="0.7"/>
+            <!-- stress zone -->
+            <rect x="205" y="40" width="40" height="60" rx="6" fill="#a33" opacity="0.35"/>
+            <text x="225" y="76" text-anchor="middle" fill="white" font-size="10" font-weight="bold">!</text>
+            <!-- drone icon -->
+            <circle cx="270" cy="50" r="12" fill="none" stroke="white" stroke-width="1.5" opacity="0.8"/>
+            <text x="270" y="55" text-anchor="middle" fill="white" font-size="12">🚁</text>
+          </svg>
+          <div class="drone-overlay">Live · 14:32</div>
+        </div>
+        <div class="drone-body">
+          <div style="font-size:13px;font-weight:700;color:var(--text-dark);margin-bottom:10px;">Field Analysis · 3.2 ha</div>
+          <div class="drone-stats">
+            <div class="drone-stat"><div class="drone-stat-val" style="color:var(--forest);">87%</div><div class="drone-stat-label">Healthy</div></div>
+            <div class="drone-stat"><div class="drone-stat-val" style="color:#e9a820;">9%</div><div class="drone-stat-label">Stress</div></div>
+            <div class="drone-stat"><div class="drone-stat-val" style="color:#a33;">4%</div><div class="drone-stat-label">Alert</div></div>
+            <div class="drone-stat"><div class="drone-stat-val">NDVI</div><div class="drone-stat-label">0.74 healthy</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-label">Settings</div>
+      <div class="menu-section" style="padding-bottom:0;">
+        <div class="menu-item">
+          <div class="menu-icon" style="background:var(--sage-pale);">🔔</div>
+          <span class="menu-label">Notifications</span>
+          <span class="menu-arrow">›</span>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon" style="background:var(--earth-pale);">🌐</div>
+          <span class="menu-label">Language & Region</span>
+          <span class="menu-arrow">›</span>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon" style="background:#fce8f3;">🔒</div>
+          <span class="menu-label">Privacy & Data</span>
+          <span class="menu-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GUIDE SCREEN -->
+    <div class="screen" id="screen-guide">
+      <div class="screen-header">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="back-btn" onclick="showScreen('home')">‹</button>
+          <div>
+            <div class="screen-title" style="font-size:18px;">Smart Planting Guide</div>
+            <div class="screen-sub">Wheat · Winter Season · Cairo</div>
+          </div>
+        </div>
+      </div>
+      <div style="padding:16px 20px 0;">
+        <div style="background:var(--sage-pale);border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:10px;">
+          <span style="font-size:20px;">⛅</span>
+          <span style="font-size:12px;color:var(--forest);font-weight:600;">Weather is ideal for sowing this week (18–24°C, low humidity)</span>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <div class="guide-step">
+          <div class="step-num step-completed">✓</div>
+          <div><div class="step-title">Soil Preparation</div><div class="step-desc">Plow to 25cm depth, remove debris, add organic compost at 5t/ha.</div><div class="step-tag" style="background:#dcf5e4;color:#1a7a3a;">Completed</div></div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num step-completed">✓</div>
+          <div><div class="step-title">pH & Nutrient Test</div><div class="step-desc">Soil pH 6.8 confirmed optimal. Nitrogen supplementation needed.</div><div class="step-tag" style="background:#dcf5e4;color:#1a7a3a;">Completed</div></div>
+        </div>
+        <div class="guide-step" style="background:var(--sage-pale);">
+          <div class="step-num" style="background:var(--earth);">3</div>
+          <div><div class="step-title">Sowing</div><div class="step-desc">Sow at 120kg/ha seed rate, 5cm depth, 20cm row spacing. Best done morning or evening.</div><div class="step-tag" style="background:#fdf2d0;color:#8a6000;">In Progress</div></div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num" style="background:var(--border);color:var(--text-muted);">4</div>
+          <div><div class="step-title">First Irrigation</div><div class="step-desc">Apply 50mm water within 24h of sowing. Use drip system for efficiency.</div><div class="step-tag" style="background:var(--border);color:var(--text-muted);">Upcoming</div></div>
+        </div>
+        <div class="guide-step">
+          <div class="step-num" style="background:var(--border);color:var(--text-muted);">5</div>
+          <div><div class="step-title">Post-Emergence Check</div><div class="step-desc">Inspect for disease and weed emergence 7–10 days after sowing. Use AI scan.</div><div class="step-tag" style="background:var(--border);color:var(--text-muted);">Upcoming</div></div>
+        </div>
+        <div class="guide-step" style="border:none;">
+          <div class="step-num" style="background:var(--border);color:var(--text-muted);">6</div>
+          <div><div class="step-title">Fertilization & Tillering</div><div class="step-desc">Apply 80kg/ha urea split into two applications at tillering stage.</div><div class="step-tag" style="background:var(--border);color:var(--text-muted);">Upcoming</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORT SCREEN -->
+    <div class="screen" id="screen-report">
+      <div class="screen-header">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <button class="back-btn" onclick="showScreen('community')">‹</button>
+          <div>
+            <div class="screen-title" style="font-size:18px;">Report Issue</div>
+            <div class="screen-sub">Help protect the environment</div>
+          </div>
+        </div>
+      </div>
+      <div class="report-form" id="reportForm">
+        <div class="form-group">
+          <label class="form-label">Issue Type</label>
+          <select class="form-select">
+            <option>Select issue type...</option>
+            <option>Water Pollution</option>
+            <option>Illegal Dumping</option>
+            <option>Air Pollution</option>
+            <option>Soil Contamination</option>
+            <option>Deforestation</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Severity</label>
+          <select class="form-select">
+            <option>Select severity...</option>
+            <option>Low — Observation</option>
+            <option>Medium — Concern</option>
+            <option>High — Urgent</option>
+            <option>Critical — Emergency</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" placeholder="Describe what you observed..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Location</label>
+          <div class="location-tag">📍 Cairo, Nile Delta — GPS: 30.0444, 31.2357</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Photo Evidence</label>
+          <div class="photo-add">📷 Add photo (optional)</div>
+        </div>
+        <button class="btn-primary" onclick="submitReport()">🌍 Submit Report</button>
+      </div>
+      <div class="success-screen" id="reportSuccess">
+        <div class="success-icon">🌍</div>
+        <div class="success-title">Report Submitted!</div>
+        <div class="success-sub">Your environmental report has been sent to local authorities and our community monitors. Thank you for protecting our planet.</div>
+        <div style="background:var(--sage-pale);border-radius:14px;padding:12px 16px;text-align:left;margin-top:8px;">
+          <div style="font-size:12px;font-weight:700;color:var(--forest);margin-bottom:4px;">Report #ECO-2847</div>
+          <div style="font-size:12px;color:var(--text-muted);">You'll receive updates as this is investigated.</div>
+        </div>
+        <button class="btn-primary" style="margin-top:16px;" onclick="showScreen('community')">← Back to Community</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <div class="bottom-nav">
+      <button class="nav-item active" id="nav-home" onclick="showScreen('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="nav-item" id="nav-ai" onclick="showScreen('ai')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <span>AI Tools</span>
+      </button>
+      <button class="nav-item" id="nav-community" onclick="showScreen('community')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        <span>Community</span>
+      </button>
+      <button class="nav-item" id="nav-profile" onclick="showScreen('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Dashboard</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentScreen = 'home';
+let currentAITool = null;
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.ai-sub-screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const screen = document.getElementById('screen-' + name);
+  if (screen) screen.classList.add('active');
+  const nav = document.getElementById('nav-' + name);
+  if (nav) nav.classList.add('active');
+  currentScreen = name;
+  currentAITool = null;
+}
+
+function openAITool(tool) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.ai-sub-screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const sub = document.getElementById('ai-' + tool);
+  if (sub) sub.classList.add('active');
+  document.getElementById('nav-ai').classList.add('active');
+  currentAITool = tool;
+}
+
+function closeAITool() {
+  showScreen('ai');
+}
+
+function showLoading(msg) {
+  document.getElementById('loadingText').textContent = msg;
+  document.getElementById('loadingOverlay').classList.add('show');
+}
+
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.remove('show');
+}
+
+function simulateAnalysis(type) {
+  const msgs = {
+    plant: 'Analyzing plant with ResNet50...',
+    weed: 'Running YOLOv8 inference...',
+    crop: 'Computing crop recommendations...'
+  };
+  showLoading(msgs[type] || 'Analyzing...');
+  setTimeout(() => {
+    hideLoading();
+    if (type === 'plant') {
+      document.getElementById('plant-result').classList.add('visible');
+    } else if (type === 'weed') {
+      document.getElementById('weed-result').classList.add('visible');
+    } else if (type === 'crop') {
+      document.getElementById('crop-result').style.display = 'block';
+    }
+  }, 2000);
+}
+
+function toggleLike(btn) {
+  btn.classList.toggle('liked');
+  const parts = btn.textContent.split(' ');
+  const sym = btn.classList.contains('liked') ? '♥' : '♡';
+  const num = parseInt(parts[1]) + (btn.classList.contains('liked') ? 1 : -1);
+  btn.textContent = sym + ' ' + num;
+}
+
+function showFeed(tab) {
+  ['all','news','actions'].forEach(t => {
+    const el = document.getElementById('tab-'+t);
+    if (t === tab) {
+      el.style.background = 'var(--forest)'; el.style.color = 'white'; el.style.borderColor = 'var(--forest)';
+    } else {
+      el.style.background = 'white'; el.style.color = 'var(--text-muted)'; el.style.borderColor = 'var(--border)';
+    }
+  });
+}
+
+function submitReport() {
+  showLoading('Submitting report...');
+  setTimeout(() => {
+    hideLoading();
+    document.getElementById('reportForm').style.display = 'none';
+    document.getElementById('reportSuccess').classList.add('show');
+  }, 1500);
+}
+</script>
+</body>
+</html>
